@@ -1,0 +1,105 @@
+{
+ "source": "https://www.rshl.org/ci/index.php?c=teamview&LS=280",
+ "teams": [
+  {
+   "team": "rip tw",
+   "w": "3",
+   "l": "1",
+   "t": "0",
+   "pts": "6",
+   "pf": "19",
+   "pa": "8",
+   "streak": "W-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5471"
+  },
+  {
+   "team": "Sentinels",
+   "w": "3",
+   "l": "1",
+   "t": "0",
+   "pts": "6",
+   "pf": "12",
+   "pa": "12",
+   "streak": "L-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5454"
+  },
+  {
+   "team": "Underdogs",
+   "w": "1",
+   "l": "1",
+   "t": "0",
+   "pts": "2",
+   "pf": "6",
+   "pa": "5",
+   "streak": "L-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5497"
+  },
+  {
+   "team": "Juul",
+   "w": "1",
+   "l": "1",
+   "t": "0",
+   "pts": "2",
+   "pf": "7",
+   "pa": "7",
+   "streak": "L-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5450"
+  },
+  {
+   "team": "PieRats",
+   "w": "1",
+   "l": "3",
+   "t": "0",
+   "pts": "2",
+   "pf": "10",
+   "pa": "15",
+   "streak": "L-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5449"
+  },
+  {
+   "team": "LiTe^sPeeD",
+   "w": "1",
+   "l": "3",
+   "t": "0",
+   "pts": "2",
+   "pf": "11",
+   "pa": "18",
+   "streak": "W-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5455"
+  },
+  {
+   "team": "Admirals",
+   "w": "0",
+   "l": "0",
+   "t": "0",
+   "pts": "0",
+   "pf": "0",
+   "pa": "0",
+   "streak": "",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5503"
+  },
+  {
+   "team": "Free Agents",
+   "w": "0",
+   "l": "0",
+   "t": "0",
+   "pts": "0",
+   "pf": "0",
+   "pa": "0",
+   "streak": "",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5462"
+  },
+  {
+   "team": "Navigators",
+   "w": "0",
+   "l": "0",
+   "t": "0",
+   "pts": "0",
+   "pf": "0",
+   "pa": "0",
+   "streak": "",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5514"
+  }
+ ],
+ "updated": "2026-12-15T19:55:50+00:00"
+}
