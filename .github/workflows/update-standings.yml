@@ -1,0 +1,76 @@
+# MSHL standings sync for GitHub Pages.
+# Copies the standings table from rshl.org into standings.json in this repository
+# every 15 minutes, so the MSHL homepage (index.html) can show live standings.
+#
+# New season: change SEASON_LS below to the new season's LS number
+# (from the rshl.org standings link, for example ...c=teamview&LS=280).
+name: Update MSHL standings
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch:          # adds a "Run workflow" button for a manual refresh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: standings
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      SEASON_LS: "280"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch standings from rshl.org
+        run: |
+          python3 - <<'PY'
+          import html, json, os, re, sys, urllib.request, datetime
+          ls = os.environ["SEASON_LS"]
+          url = f"https://www.rshl.org/ci/index.php?c=teamview&LS={ls}"
+          req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (MSHL standings sync)"})
+          page = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+          m = re.search(r"<table id=['\"]standings_table['\"][^>]*>(.*?)</table>", page, re.S | re.I)
+          if not m:
+              sys.exit("Couldn't find the standings table on " + url)
+          clean = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+          teams = []
+          for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", m.group(1), re.S | re.I):
+              tds = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)
+              if len(tds) < 8:
+                  continue                      # skips the header and divider rows
+              links = re.findall(r"<a[^>]*href=[\"']([^\"']*)[\"'][^>]*>([^<]*)</a>", tds[0], re.I)
+              named = [l for l in links if l[1].strip()]
+              name = clean(named[-1][1]) if named else clean(tds[0])
+              tid = re.search(r"T=(\d+)", links[0][0]) if links else None
+              w, l, t, pts, pf, pa, streak = [clean(x) for x in tds[1:8]]
+              teams.append({"team": name, "w": w, "l": l, "t": t, "pts": pts, "pf": pf, "pa": pa, "streak": streak,
+                            "page": f"https://www.rshl.org/ci/index.php?c=teamview&T={tid.group(1)}" if tid else ""})
+          if not teams:
+              sys.exit("The standings table had no teams")
+          out = {"source": url, "teams": teams}
+          old = {}
+          try:
+              old = json.load(open("standings.json", encoding="utf-8"))
+          except Exception:
+              pass
+          if {k: old.get(k) for k in out} == out:
+              print("No change in standings")
+              sys.exit(0)
+          out["updated"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+          json.dump(out, open("standings.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print(f"Saved {len(teams)} teams")
+          PY
+
+      - name: Save standings.json
+        run: |
+          git config user.name "mshl-standings-bot"
+          git config user.email "mshl-standings-bot@users.noreply.github.com"
+          git add standings.json
+          git diff --cached --quiet && echo "Nothing new" && exit 0
+          git commit -m "Update standings"
+          git push
