@@ -103,7 +103,10 @@ details.note summary{cursor:pointer;color:#fff}
 </section>
 
 <style>
-.tbl{border:1px solid var(--line);border-radius:6px;max-height:75vh;overflow:auto}
+.tbl{border:1px solid var(--line);border-radius:6px;overflow-x:auto}
+@media(min-width:1320px){.tbl{overflow:visible}}
+.flt{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:6px;padding:4px 6px 4px 12px;border-radius:6px;background:light-dark(#fff3cd,#3a2f0c);color:light-dark(#5c4300,#ffe08a);font-weight:600}
+.lnk{border:0;border-radius:4px;background:var(--red);color:#fff;font-weight:700;padding:6px 12px;min-height:32px;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{position:sticky;top:0;background:var(--band);color:#fff;text-align:left;font-weight:600;white-space:nowrap;padding:0;z-index:1}
 th button{all:unset;display:flex;gap:4px;align-items:center;padding:10px;cursor:pointer;width:100%;box-sizing:border-box;min-height:44px}
@@ -475,6 +478,18 @@ function render() {
   $("v-rosters").setAttribute("aria-current", view === "rosters" ? "page" : "false");
   $("v-fa").setAttribute("aria-current", view === "free-agents" ? "page" : "false");
   if (view === "rosters") renderRosters(); else if (view === "free-agents") renderFA(); else renderPlayers();
+  // Say plainly when filters are hiding rows (they're remembered between visits and shared by the tabs).
+  const f = [];
+  if (st.q.trim()) f.push(`search “${st.q.trim()}”`);
+  if (st.tier !== "all") { const t = tiersFound.find(x => x.key === st.tier); f.push(t ? t.label : "a tier"); }
+  if (view === "players") {
+    if (st.rs !== "all") f.push($("rs").selectedOptions[0].textContent.toLowerCase());
+    if (st.ovr) f.push("LC overrides only"); if (st.stats) f.push("players with stats");
+  }
+  if (view === "free-agents") {
+    if (st.os !== "all") f.push("outreach: " + st.os); if (st.dc) f.push("has Discord contact"); if (st.su) f.push("signed up only");
+  }
+  if (f.length) $("count").insertAdjacentHTML("beforeend", ` <span class="flt">Filtered by ${esc(f.join(", "))} <button type="button" class="lnk" id="showall">Show all</button></span>`);
   document.querySelectorAll("[data-t]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === st.tier)));
   save();
 }
@@ -495,7 +510,9 @@ let qt; $("q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeou
 $("ovr").addEventListener("change", e => { st.ovr = e.target.checked; render(); });
 $("stats").addEventListener("change", e => { st.stats = e.target.checked; render(); });
 $("rs").addEventListener("change", e => { st.rs = e.target.value; render(); });
-$("reset").addEventListener("click", () => { st = {...DEF, sort: cols[0]}; drawStatic(); render(); });
+const clearFilters = () => { st = {...DEF, sort: st.sort, dir: st.dir, fsort: st.fsort, fdir: st.fdir}; drawStatic(); render(); };
+$("reset").addEventListener("click", clearFilters);
+$("count").addEventListener("click", e => { if (e.target.id === "showall") clearFilters(); });
 $("os").addEventListener("change", e => { st.os = e.target.value; render(); });
 $("dc").addEventListener("change", e => { st.dc = e.target.checked; render(); });
 $("su").addEventListener("change", e => { st.su = e.target.checked; render(); });
