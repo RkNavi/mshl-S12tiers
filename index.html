@@ -359,7 +359,7 @@ function renderRosters() {
       <h2>${esc(team)}<span>${all.length} player${all.length === 1 ? "" : "s"}${list.length < all.length ? ` · ${list.length} shown` : ""}</span></h2>
       <div class="mix" title="Tier mix">${mix.map(([n, c]) => `<i style="--c:${TC[n] || "var(--t0)"};flex:${c}"></i>`).join("")}</div>
       <ol>${list.map(e => {
-        const plays = e.matched && e.matched.toLowerCase() !== e.alias.toLowerCase() ? `<small>Plays as ${esc(e.matched)}</small>` : "";
+        const plays = e.matched && e.matched.toLowerCase() !== e.alias.toLowerCase() ? `<small>Also plays as ${esc(e.matched)}</small>` : "";
         const pend = !e.t.n ? `<small class="pend">${esc(e.tierRaw || "Not classified")}</small>` : "";
         const g = fmtNum(e.grease);
         return `<li><span>${e.mk ? `<span class="mk ${esc(e.mk)}" title="${e.mk === "C" ? "Captain" : "Assistant"}">${esc(e.mk)}</span>` : ""}</span>
