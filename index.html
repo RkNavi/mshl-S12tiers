@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSHL Season 12 player tiers</title>
+<meta name="claude:search" content="A searchable player directory for MSHL Season 12 showing each player's assigned tier, permitted in-game role, grease totals and career stats. Viewers search by name, filter by tier or LC override, and sort any column. It looks like a hockey scoreboard header above a dense, sortable stats table, similar to a league roster or eligibility list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0f1720,#e8eef6);--mute:light-dark(#5b6675,#9aa7b8);--line:light-dark(#e3e8ee,#1f2a3c);--band:#0b1d3a;--red:#d62828;--blue:#2457d6;--row:light-dark(#f6f8fb,#111a2b);--t1:#0e9bd8;--t2:#2457d6;--t3:#d98306;--t4:#c1121f;--t0:#6b7280}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;border-bottom:6px solid var(--red);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-18px;height:6px;background:var(--blue)}
+header .wrap{padding-top:28px;padding-bottom:28px}
+header h1{font-size:clamp(34px,6vw,52px);letter-spacing:.2px}
+.sub{color:#b9c7dd;margin:6px 0 0;font-size:15px}
+.sub b{color:#fff;font-weight:600}
+#refresh{margin-left:8px;background:none;border:1px solid #6d82a6;color:#fff;border-radius:6px;padding:4px 10px;min-height:32px;cursor:pointer}
+#refresh:hover{border-color:#fff}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+@media(max-width:760px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tier{background:#12284d;border:0;border-top:5px solid var(--c);color:#fff;text-align:left;padding:12px 14px;border-radius:4px;cursor:pointer;min-height:44px}
+.tier:hover{background:#18335f}
+.tier[aria-pressed=true]{background:#fff;color:#0b1d3a}
+.tier .n{font:700 40px/1 "Barlow Condensed",sans-serif}
+.tier .t{font-weight:600;font-size:15px;margin-top:4px}
+.tier .r{font-size:13px;opacity:.8}
+.tier .d{font-size:13px;opacity:.8;margin-top:4px}
+details.note{margin-top:16px;font-size:14px;color:#b9c7dd}
+details.note summary{cursor:pointer;color:#fff}
+</style>
+<header>
+  <div class="wrap">
+    <h1 id="title">MSHL Season 12 player tiers</h1>
+    <p class="sub"><span id="status">Loading the latest sheet…</span><button id="refresh" type="button" hidden>Refresh</button></p>
+    <div class="tiers" id="tiers"></div>
+    <details class="note" id="notebox" hidden><summary>About these tiers</summary><p id="note"></p></details>
+  </div>
+</header>
+
+<style>
+.controls{padding-top:40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#q{flex:1 1 260px;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#q:focus{border-color:var(--blue);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.opts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:15px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin:14px 0 8px;color:var(--mute);font-size:15px}
+.bar b{color:var(--ink)}
+.btn{min-height:44px;padding:6px 14px;border-radius:6px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+</style>
+<section class="wrap">
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search player, tier or role" aria-label="Search players" autocomplete="off">
+    <div class="chips" id="chips" role="group" aria-label="Filter by tier"></div>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="ovr"> LC overrides only</label>
+    <label><input type="checkbox" id="stats"> Players with stats only</label>
+    <button class="btn" id="reset" type="button">Clear filters</button>
+  </div>
+  <div class="bar"><span id="count"></span><button class="btn" id="copy" type="button">Copy shown rows</button></div>
+</section>
+
+<style>
+.tbl{border:1px solid var(--line);border-radius:6px;max-height:75vh;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--band);color:#fff;text-align:left;font-weight:600;white-space:nowrap;padding:0;z-index:1}
+th button{all:unset;display:flex;gap:4px;align-items:center;padding:10px;cursor:pointer;width:100%;box-sizing:border-box;min-height:44px}
+th button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+th.num button{justify-content:flex-end}
+th .a{opacity:.35;font-size:11px}
+th[aria-sort] .a{opacity:1;color:#ffd0d0}
+td{padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even){background:var(--row)}
+tbody tr:hover{background:light-dark(#e9f0ff,#18243a)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.nm{font-weight:600}
+td.blank{color:var(--mute)}
+.tg{display:inline-flex;align-items:center;gap:6px}
+.tg i{width:10px;height:10px;border-radius:2px;background:var(--c);flex:none}
+.ov{font-size:11px;font-weight:600;color:var(--red);border:1px solid var(--red);border-radius:3px;padding:0 4px;margin-left:4px}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.err{background:#fff1f1;color:#8a1010;border:1px solid #f3b4b4;border-radius:6px;padding:14px;margin-top:16px}
+footer{color:var(--mute);font-size:13px;padding:18px 0 40px}
+</style>
+<section class="wrap">
+  <div id="err"></div>
+  <div class="tbl"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty" hidden>No players match these filters.</div></div>
+  <footer id="foot"></footer>
+</section>
+
+<script>
+{
+const MODE = "live";          // "live" = read Google Sheets directly; "snapshot" = read data.json beside the page
+const SRC = "https://docs.google.com/spreadsheets/d/1ySSDz_nb9tM_VDNHaRzJ783j6CX2yubj5NCdGz1jFyE/export?format=csv&gid=160122028";
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/1ySSDz_nb9tM_VDNHaRzJ783j6CX2yubj5NCdGz1jFyE/edit?gid=160122028#gid=160122028";
+const KEY = "mshl-s12-view";
+const $ = s => document.getElementById(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TC = {1:"var(--t1)",2:"var(--t2)",3:"var(--t3)",4:"var(--t4)"};
+
+let cols = [], numCols = new Set(), rows = [], tierInfo = {}, tiersFound = [];
+let st = {q:"", tier:"all", ovr:false, stats:false, sort:"Player Name", dir:1};
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+function parseCSV(t) {
+  const out = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f); out.push(row); row = []; f = ""; }
+    else if (c !== "\r") f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); out.push(row); }
+  return out;
+}
+const toNum = s => { const v = String(s).replace(/,/g, "").trim(); return v === "" || isNaN(v) ? null : Number(v); };
+function tierOf(s) {
+  const m = /Tier\s*(\d)\s*-\s*([^()]+)/i.exec(s || "");
+  return m ? {key: "t" + m[1], n: +m[1], label: "Tier " + m[1] + " - " + m[2].trim()} : {key: "x:" + (s || "None"), n: 0, label: s || "No tier"};
+}
+
+// Fallback for pages opened from a computer (file://) or a preview, where Google blocks fetch():
+// Google's gviz endpoint can also answer as a script (JSONP), which loads from anywhere.
+let jn = 0;
+function jsonp() {
+  const m = /\/d\/([^/]+)\/.*gid=(\d+)/.exec(SRC);
+  return new Promise((res, rej) => {
+    const cb = "__mshl" + (++jn), s = document.createElement("script");
+    const done = () => { delete window[cb]; s.remove(); clearTimeout(t); };
+    const t = setTimeout(() => { done(); rej(new Error("Google Sheets didn't answer.")); }, 20000);
+    window[cb] = d => {
+      done();
+      if (!d || d.status === "error" || !d.table) return rej(new Error("Google Sheets refused the request. Make sure the sheet is shared as “Anyone with the link can view”."));
+      res(d.table.rows.map(r => d.table.cols.map((c, i) => { const x = r.c && r.c[i]; return x == null ? "" : x.f != null ? String(x.f) : x.v == null ? "" : String(x.v); })));
+    };
+    s.onerror = () => { done(); rej(new Error("Couldn't reach Google Sheets.")); };
+    s.src = `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=responseHandler:${cb}&headers=0&gid=${m[2]}&t=${Date.now()}`;
+    document.head.appendChild(s);
+  });
+}
+
+function load(g) {
+  const h = g.findIndex(r => (r[0] || "").trim() === "Player Name");
+  if (h < 0) throw new Error("Couldn't find the 'Player Name' header row in the sheet.");
+  const title = (g[0] && g[0][0] || "").trim();
+  if (title) { $("title").textContent = title.replace(/:\s.*/, "").trim() || title; document.title = title; }
+  const noteRow = g.slice(1, h).find(r => (r[0] || "").length > 60);
+  if (noteRow) { $("note").textContent = noteRow[0]; $("notebox").hidden = false; }
+  // tier blocks above the table: "Tier 1: New / Inexperienced" / "110 Players","0–299 min" / description
+  tierInfo = {};
+  const ti = g.slice(0, h).findIndex(r => r.some(c => /^Tier\s*\d\s*:/.test(c.trim())));
+  if (ti >= 0) g[ti].forEach((c, i) => {
+    const m = /^Tier\s*(\d)\s*:\s*(.*)$/.exec(c.trim());
+    if (m) tierInfo[m[1]] = {name: m[2], range: ((g[ti+1] || [])[i+1] || "").trim(), desc: ((g[ti+2] || [])[i] || "").trim()};
+  });
+  cols = g[h].map(c => c.trim());
+  while (cols.length && !cols[cols.length - 1]) cols.pop();
+  const raw = g.slice(h + 1).filter(r => (r[0] || "").trim() && !r.some(c => /^No players found$/i.test(c.trim())) && !((r[0] || "").trim() === "Name" && /^Unclassified/i.test((r[1] || "").trim())));
+  numCols = new Set(cols.filter((c, i) => { let any = false; for (const r of raw) { const v = (r[i] || "").trim(); if (!v) continue; if (toNum(v) === null) return false; any = true; } return any; }));
+  const ti2 = cols.indexOf("Assigned Tier");
+  rows = raw.map(r => {
+    const o = {_t: tierOf(r[ti2]), _ovr: /override/i.test(r[ti2] || ""), _raw: {}};
+    cols.forEach((c, i) => { const v = (r[i] || "").trim(); o._raw[c] = v; o[c] = numCols.has(c) ? toNum(v) : v; });
+    o._stats = cols.slice(cols.indexOf("Avg Rating")).some(c => o._raw[c] !== "");
+    o._s = Object.values(o._raw).join(" ").toLowerCase();
+    return o;
+  });
+  const seen = new Map(); rows.forEach(r => seen.set(r._t.key, r._t)); tiersFound = [...seen.values()].sort((a, b) => (a.n || 9) - (b.n || 9) || a.label.localeCompare(b.label));
+  if (st.tier !== "all" && !seen.has(st.tier)) st.tier = "all";
+  if (!cols.includes(st.sort)) st.sort = cols[0];
+  drawStatic(); render();
+}
+
+function drawStatic() {
+  $("tiers").innerHTML = tiersFound.filter(t => t.n).map(t => {
+    const inf = tierInfo[t.n] || {}, n = rows.filter(r => r._t.key === t.key).length;
+    return `<button class="tier" type="button" data-t="${esc(t.key)}" style="--c:${TC[t.n]}" aria-pressed="${st.tier === t.key}">
+      <div class="n">${n}</div><div class="t">${esc(t.label.replace(/^Tier \d - /, ""))}${inf.name ? " · " + esc(inf.name) : ""}</div>
+      ${inf.range ? `<div class="r">${esc(inf.range)}</div>` : ""}${inf.desc ? `<div class="d">${esc(inf.desc)}</div>` : ""}</button>`;
+  }).join("");
+  $("chips").innerHTML = [{key: "all", label: "All tiers"}, ...tiersFound].map(t =>
+    `<button class="chip" type="button" data-t="${esc(t.key)}" aria-pressed="${st.tier === t.key}">${t.n ? `<i style="--c:${TC[t.n]}"></i>` : ""}${esc(t.label.replace(/^Tier (\d) - /, "$1 · "))}</button>`).join("");
+  $("head").innerHTML = cols.map((c, i) => `<th class="${numCols.has(c) ? "num" : ""}"><button type="button" data-c="${i}">${esc(c)} <span class="a">▲▼</span></button></th>`).join("");
+  $("q").value = st.q; $("ovr").checked = st.ovr; $("stats").checked = st.stats;
+}
+
+let shown = [];
+function render() {
+  const q = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  shown = rows.filter(r => (st.tier === "all" || r._t.key === st.tier) && (!st.ovr || r._ovr) && (!st.stats || r._stats) && q.every(w => r._s.includes(w)));
+  const c = st.sort, num = numCols.has(c), d = st.dir;
+  shown.sort((a, b) => {
+    const x = a[c], y = b[c];
+    const ex = x === null || x === "", ey = y === null || y === "";
+    if (ex || ey) return ex === ey ? 0 : ex ? 1 : -1;
+    return (num ? x - y : String(x).localeCompare(String(y), undefined, {sensitivity: "base", numeric: true})) * d;
+  });
+  $("body").innerHTML = shown.map(r => "<tr>" + cols.map(k => {
+    const v = r._raw[k];
+    if (k === "Player Name") return `<td class="nm">${esc(v)}</td>`;
+    if (k === "Assigned Tier") return `<td><span class="tg"><i style="--c:${TC[r._t.n] || "var(--t0)"}"></i>${esc(v.replace(/\s*\(LC Override\)/i, ""))}${r._ovr ? '<span class="ov">LC override</span>' : ""}</span></td>`;
+    return `<td class="${numCols.has(k) ? "num" : ""}${v ? "" : " blank"}">${v ? esc(v) : "—"}</td>`;
+  }).join("") + "</tr>").join("");
+  $("empty").hidden = shown.length > 0;
+  $("count").innerHTML = `Showing <b>${shown.length}</b> of <b>${rows.length}</b> players`;
+  document.querySelectorAll("#head th").forEach((th, i) => {
+    if (cols[i] === c) { th.setAttribute("aria-sort", d > 0 ? "ascending" : "descending"); th.querySelector(".a").textContent = d > 0 ? "▲" : "▼"; }
+    else { th.removeAttribute("aria-sort"); th.querySelector(".a").textContent = "▲▼"; }
+  });
+  document.querySelectorAll("[data-t]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === st.tier)));
+  save();
+}
+
+function setTier(t) { st.tier = (st.tier === t && t !== "all") ? "all" : t; render(); }
+$("tiers").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) setTier(b.dataset.t); });
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) setTier(b.dataset.t); });
+$("head").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if (!b) return;
+  const c = cols[+b.dataset.c];
+  if (st.sort === c) st.dir = -st.dir; else { st.sort = c; st.dir = numCols.has(c) ? -1 : 1; }
+  render();
+});
+let qt; $("q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value; render(); }, 120); });
+$("ovr").addEventListener("change", e => { st.ovr = e.target.checked; render(); });
+$("stats").addEventListener("change", e => { st.stats = e.target.checked; render(); });
+$("reset").addEventListener("click", () => { st = {q:"", tier:"all", ovr:false, stats:false, sort:cols[0], dir:1}; drawStatic(); render(); });
+$("copy").addEventListener("click", async () => {
+  const tsv = [cols.join("\t"), ...shown.map(r => cols.map(k => r._raw[k]).join("\t"))].join("\n");
+  const b = $("copy");
+  try { await navigator.clipboard.writeText(tsv); b.textContent = `Copied ${shown.length} rows`; }
+  catch (e) { b.textContent = "Copy not allowed here"; }
+  setTimeout(() => b.textContent = "Copy shown rows", 2200);
+});
+
+const fmt = d => d.toLocaleString(undefined, {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
+async function fetchData(first) {
+  try {
+    let grid, when;
+    if (MODE === "live") {
+      try {
+        const r = await fetch(SRC + "&t=" + Date.now(), {cache: "no-store"});
+        if (!r.ok) throw new Error("status " + r.status);
+        const text = await r.text();
+        if (!/^\s*[^\n]*\n[\s\S]*Player Name/.test(text)) throw new Error("not the sheet");
+        grid = parseCSV(text);
+      } catch (e) { grid = await jsonp(); }
+      when = new Date();
+    } else {
+      const r = await fetch(SRC + "?t=" + Date.now(), {cache: "no-store"});
+      if (!r.ok) throw new Error("The data file answered with status " + r.status + ".");
+      const j = await r.json(); grid = parseCSV(j.csv); when = j.updated ? new Date(j.updated) : null;
+    }
+    load(grid);
+    $("err").innerHTML = "";
+    $("status").innerHTML = MODE === "live"
+      ? `<b>Live</b> from the league sheet · loaded ${esc(fmt(when))}`
+      : `Synced from the league sheet${when ? ` · last updated <b>${esc(fmt(when))}</b>` : ""}`;
+    $("refresh").hidden = MODE !== "live";
+  } catch (e) {
+    if (first) $("status").textContent = "Couldn't load the sheet.";
+    let framed = false; try { framed = window.top !== window.self; } catch (x) { framed = true; }
+    const hint = MODE === "live" && framed ? " This looks like a preview window, which blocks connections to Google. Download the file and open it in your browser, or open it from the website it's hosted on." : "";
+    $("err").innerHTML = `<div class="err">${esc((e.message || e) + hint)}</div>`;
+  }
+}
+$("refresh").addEventListener("click", () => fetchData(false));
+$("foot").innerHTML = MODE === "live"
+  ? "Data loads straight from the league's Google Sheet each time this page opens, and again every 5 minutes while it stays open."
+  : "Data is copied from the league's Google Sheet on a regular schedule.";
+fetchData(true);
+if (MODE === "live") setInterval(() => { if (!document.hidden) fetchData(false); }, 5 * 60 * 1000);
+}
+</script>
+</body>
+</html>
