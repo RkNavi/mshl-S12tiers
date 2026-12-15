@@ -29,6 +29,8 @@ header .wrap{padding-top:28px;padding-bottom:28px}
 header h1{font-size:clamp(34px,6vw,52px);letter-spacing:.2px}
 .sub{color:#b9c7dd;margin:6px 0 0;font-size:15px}
 .sub b{color:#fff;font-weight:600}
+.sub a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.sub a:hover{color:#ffd0d0}
 #refresh{margin-left:8px;background:none;border:1px solid #6d82a6;color:#fff;border-radius:6px;padding:4px 10px;min-height:32px;cursor:pointer}
 #refresh:hover{border-color:#fff}
 .tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
@@ -67,18 +69,33 @@ details.note summary{cursor:pointer;color:#fff}
 .bar b{color:var(--ink)}
 .btn{min-height:44px;padding:6px 14px;border-radius:6px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
 .btn:hover{border-color:var(--ink)}
+.opts select{min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:600}
+.views{display:flex;gap:4px;padding-top:40px;border-bottom:2px solid var(--line)}
+.views a{padding:10px 18px;min-height:44px;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--mute);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-2px}
+.views a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+.views a:hover{color:var(--ink)}
+.views small{font:600 13px Barlow,sans-serif;margin-left:4px}
+.controls{padding-top:18px}
+[data-view=rosters] .ponly,[data-view=players] .ronly{display:none}
 </style>
 <section class="wrap">
+  <nav class="views" aria-label="Views">
+    <a href="#players" id="v-players">Players <small id="n-players"></small></a>
+    <a href="#rosters" id="v-rosters" hidden>Rosters <small id="n-rosters"></small></a>
+  </nav>
   <div class="controls">
-    <input id="q" type="search" placeholder="Search player, tier or role" aria-label="Search players" autocomplete="off">
+    <input id="q" type="search" placeholder="Search player, team, tier or role" aria-label="Search players" autocomplete="off">
     <div class="chips" id="chips" role="group" aria-label="Filter by tier"></div>
   </div>
   <div class="opts">
-    <label><input type="checkbox" id="ovr"> LC overrides only</label>
-    <label><input type="checkbox" id="stats"> Players with stats only</label>
+    <label class="ponly" id="rs-wrap" hidden>Roster
+      <select id="rs"><option value="all">Everyone</option><option value="team">On a team</option><option value="fa">Free agents</option><option value="none">Not rostered</option></select>
+    </label>
+    <label class="ponly"><input type="checkbox" id="ovr"> LC overrides only</label>
+    <label class="ponly"><input type="checkbox" id="stats"> Players with stats only</label>
     <button class="btn" id="reset" type="button">Clear filters</button>
   </div>
-  <div class="bar"><span id="count"></span><button class="btn" id="copy" type="button">Copy shown rows</button></div>
+  <div class="bar"><span id="count"></span><button class="btn ponly" id="copy" type="button">Copy shown rows</button></div>
 </section>
 
 <style>
@@ -100,29 +117,60 @@ td.blank{color:var(--mute)}
 .tg i{width:10px;height:10px;border-radius:2px;background:var(--c);flex:none}
 .ov{font-size:11px;font-weight:600;color:var(--red);border:1px solid var(--red);border-radius:3px;padding:0 4px;margin-left:4px}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
+td .tm{font-weight:600}
+td .fa{color:var(--mute)}
 .err{background:#fff1f1;color:#8a1010;border:1px solid #f3b4b4;border-radius:6px;padding:14px;margin-top:16px}
 footer{color:var(--mute);font-size:13px;padding:18px 0 40px}
 </style>
+<style>
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.team{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.team h2{background:var(--band);color:#fff;font-size:26px;padding:12px 14px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.team h2 span{font:500 14px Barlow,sans-serif;color:#b9c7dd;white-space:nowrap}
+.team.fa h2{background:light-dark(#e9edf2,#1a2333);color:var(--ink)}
+.team.fa h2 span{color:var(--mute)}
+.mix{display:flex;height:6px}
+.mix i{background:var(--c)}
+.team ol{list-style:none;margin:0;padding:0}
+.team li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);font-size:14px}
+.team li:nth-child(even){background:var(--row)}
+.mk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px "Barlow Condensed",sans-serif;background:var(--red);color:#fff}
+.mk.A{background:var(--blue)}
+.pn{font-weight:600;overflow-wrap:anywhere}
+.pn small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.pt{text-align:right;font-size:12px;color:var(--mute);white-space:nowrap}
+.pt .tg{color:var(--ink);font-size:13px;font-weight:600}
+.pend{color:var(--mute);font-style:italic}
+</style>
+<section class="wrap ronly">
+  <div class="teams" id="teams"></div>
+  <div class="empty" id="tempty" hidden>No rostered players match these filters.</div>
+</section>
+
 <section class="wrap">
   <div id="err"></div>
-  <div class="tbl"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty" hidden>No players match these filters.</div></div>
+  <div class="tbl ponly"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty" hidden>No players match these filters.</div></div>
   <footer id="foot"></footer>
 </section>
 
 <script>
 {
 const MODE = "live";          // "live" = read Google Sheets directly; "snapshot" = read data.json beside the page
-const SRC = "https://docs.google.com/spreadsheets/d/1ySSDz_nb9tM_VDNHaRzJ783j6CX2yubj5NCdGz1jFyE/export?format=csv&gid=160122028";
-const SHEET_URL = "https://docs.google.com/spreadsheets/d/1ySSDz_nb9tM_VDNHaRzJ783j6CX2yubj5NCdGz1jFyE/edit?gid=160122028#gid=160122028";
+const SRC = "https://docs.google.com/spreadsheets/d/1ySSDz_nb9tM_VDNHaRzJ783j6CX2yubj5NCdGz1jFyE/export?format=csv&gid=";         // live: CSV export URL ending in gid= ; snapshot: data.json
+const SHEET_ID = "1ySSDz_nb9tM_VDNHaRzJ783j6CX2yubj5NCdGz1jFyE";
+const GID_TIERS = "160122028", GID_ROSTERS = "160122026";
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?gid=${GID_TIERS}#gid=${GID_TIERS}`;
 const KEY = "mshl-s12-view";
+const FA = "Free Agents";
 const $ = s => document.getElementById(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TC = {1:"var(--t1)",2:"var(--t2)",3:"var(--t3)",4:"var(--t4)"};
 
-let cols = [], numCols = new Set(), rows = [], tierInfo = {}, tiersFound = [];
-let st = {q:"", tier:"all", ovr:false, stats:false, sort:"Player Name", dir:1};
+let cols = [], numCols = new Set(), rows = [], tierInfo = {}, tiersFound = [], roster = [], byName = new Map();
+let st = {q:"", tier:"all", ovr:false, stats:false, rs:"all", sort:"Player Name", dir:1};
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+let view = "players";
 
 function parseCSV(t) {
   const out = []; let row = [], f = "", q = false;
@@ -138,16 +186,17 @@ function parseCSV(t) {
   return out;
 }
 const toNum = s => { const v = String(s).replace(/,/g, "").trim(); return v === "" || isNaN(v) ? null : Number(v); };
+const fmtNum = s => { const n = toNum(s); return n === null ? "" : n.toLocaleString(undefined, {maximumFractionDigits: 1}); };
 function tierOf(s) {
   const m = /Tier\s*(\d)\s*-\s*([^()]+)/i.exec(s || "");
   return m ? {key: "t" + m[1], n: +m[1], label: "Tier " + m[1] + " - " + m[2].trim()} : {key: "x:" + (s || "None"), n: 0, label: s || "No tier"};
 }
 
+// ---------- loading ----------
 // Fallback for pages opened from a computer (file://) or a preview, where Google blocks fetch():
 // Google's gviz endpoint can also answer as a script (JSONP), which loads from anywhere.
 let jn = 0;
-function jsonp() {
-  const m = /\/d\/([^/]+)\/.*gid=(\d+)/.exec(SRC);
+function jsonp(query) {
   return new Promise((res, rej) => {
     const cb = "__mshl" + (++jn), s = document.createElement("script");
     const done = () => { delete window[cb]; s.remove(); clearTimeout(t); };
@@ -155,15 +204,33 @@ function jsonp() {
     window[cb] = d => {
       done();
       if (!d || d.status === "error" || !d.table) return rej(new Error("Google Sheets refused the request. Make sure the sheet is shared as “Anyone with the link can view”."));
-      res(d.table.rows.map(r => d.table.cols.map((c, i) => { const x = r.c && r.c[i]; return x == null ? "" : x.f != null ? String(x.f) : x.v == null ? "" : String(x.v); })));
+      const cell = x => x == null ? "" : x.f != null ? String(x.f) : x.v == null ? "" : String(x.v);
+      res({labels: d.table.cols.map(c => c.label || ""), rows: d.table.rows.map(r => d.table.cols.map((c, i) => cell(r.c && r.c[i])))});
     };
     s.onerror = () => { done(); rej(new Error("Couldn't reach Google Sheets.")); };
-    s.src = `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=responseHandler:${cb}&headers=0&gid=${m[2]}&t=${Date.now()}`;
+    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:${cb}&${query}&t=${Date.now()}`;
     document.head.appendChild(s);
   });
 }
+// Returns the tab as a grid of text cells; `marker` is the first cell of its header row.
+async function getGrid(gid, marker) {
+  try {
+    const r = await fetch(SRC + gid + "&t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("status " + r.status);
+    const text = await r.text();
+    if (!text.includes(marker)) throw new Error("not the sheet");
+    return parseCSV(text);
+  } catch (e) {
+    // JSONP drops text in number columns, header names included, so ask again starting at the header row.
+    const a = await jsonp(`headers=0&gid=${gid}`);
+    const h = a.rows.findIndex(r => (r[0] || "").trim() === marker);
+    if (h < 0) throw new Error(`Couldn't find the '${marker}' header row in the sheet.`);
+    const b = await jsonp(`headers=1&range=A${h + 1}:AZ&gid=${gid}`);
+    return [...a.rows.slice(0, h), b.labels, ...b.rows];
+  }
+}
 
-function load(g) {
+function loadTiers(g) {
   const h = g.findIndex(r => (r[0] || "").trim() === "Player Name");
   if (h < 0) throw new Error("Couldn't find the 'Player Name' header row in the sheet.");
   const title = (g[0] && g[0][0] || "").trim();
@@ -181,20 +248,56 @@ function load(g) {
   while (cols.length && !cols[cols.length - 1]) cols.pop();
   const raw = g.slice(h + 1).filter(r => (r[0] || "").trim() && !r.some(c => /^No players found$/i.test(c.trim())) && !((r[0] || "").trim() === "Name" && /^Unclassified/i.test((r[1] || "").trim())));
   numCols = new Set(cols.filter((c, i) => { let any = false; for (const r of raw) { const v = (r[i] || "").trim(); if (!v) continue; if (toNum(v) === null) return false; any = true; } return any; }));
-  const ti2 = cols.indexOf("Assigned Tier");
+  const ti2 = cols.indexOf("Assigned Tier"), si = cols.indexOf("Avg Rating");
   rows = raw.map(r => {
     const o = {_t: tierOf(r[ti2]), _ovr: /override/i.test(r[ti2] || ""), _raw: {}};
     cols.forEach((c, i) => { const v = (r[i] || "").trim(); o._raw[c] = v; o[c] = numCols.has(c) ? toNum(v) : v; });
-    o._stats = cols.slice(cols.indexOf("Avg Rating")).some(c => o._raw[c] !== "");
-    o._s = Object.values(o._raw).join(" ").toLowerCase();
+    o._stats = si >= 0 && cols.slice(si).some(c => o._raw[c] !== "");
     return o;
   });
+  byName = new Map(rows.map(r => [String(r._raw["Player Name"]).toLowerCase(), r]));
   const seen = new Map(); rows.forEach(r => seen.set(r._t.key, r._t)); tiersFound = [...seen.values()].sort((a, b) => (a.n || 9) - (b.n || 9) || a.label.localeCompare(b.label));
   if (st.tier !== "all" && !seen.has(st.tier)) st.tier = "all";
-  if (!cols.includes(st.sort)) st.sort = cols[0];
-  drawStatic(); render();
 }
 
+function loadRosters(g) {
+  roster = [];
+  if (!g) return;
+  const h = g.findIndex(r => (r[0] || "").trim() === "Team" && (r[1] || "").trim() === "Roster alias");
+  if (h < 0) return;
+  const H = g[h].map(c => c.trim()), ix = n => H.indexOf(n), get = (r, n) => { const i = ix(n); return i < 0 ? "" : (r[i] || "").trim(); };
+  for (const r of g.slice(h + 1)) {
+    const team = (r[0] || "").trim(), alias = (r[1] || "").trim();
+    if (!team || !alias) continue;
+    const matched = get(r, "Matched Player Name"), tierRaw = get(r, "S12 tier"), notes = get(r, "Notes / review");
+    const mk = (/Roster marker:\s*([A-Z])\b/.exec(notes) || [])[1] || "";
+    const p = byName.get((matched || alias).toLowerCase()) || byName.get(alias.toLowerCase());
+    roster.push({team, alias, matched, tierRaw, t: tierOf(tierRaw), role: get(r, "S12 permitted role"), status: get(r, "Match status"),
+      grease: get(r, "Total Grease (identity)"), pts: get(r, "Points"), mk, ovr: !!(p && p._ovr),
+      s: [team, alias, matched, tierRaw, get(r, "S12 permitted role")].join(" ").toLowerCase()});
+  }
+}
+
+// Joins the two tabs: adds a Team column to the player table.
+function joinTeams() {
+  const teamOf = new Map();
+  for (const e of roster) for (const n of [e.alias, e.matched]) if (n && !teamOf.has(n.toLowerCase())) teamOf.set(n.toLowerCase(), e);
+  const has = roster.length > 0;
+  if (has && !cols.includes("Team")) cols.splice(1, 0, "Team");
+  if (!has) cols = cols.filter(c => c !== "Team");
+  for (const r of rows) {
+    const e = teamOf.get(String(r._raw["Player Name"]).toLowerCase());
+    const team = e ? e.team : "";
+    r.Team = r._raw.Team = team;
+    r._mk = e ? e.mk : "";
+    r._rs = !team ? "none" : team === FA ? "fa" : "team";
+    r._s = Object.values(r._raw).join(" ").toLowerCase();
+  }
+  if (!cols.includes(st.sort)) st.sort = cols[0];
+  if (!has) st.rs = "all";
+}
+
+// ---------- drawing ----------
 function drawStatic() {
   $("tiers").innerHTML = tiersFound.filter(t => t.n).map(t => {
     const inf = tierInfo[t.n] || {}, n = rows.filter(r => r._t.key === t.key).length;
@@ -205,13 +308,18 @@ function drawStatic() {
   $("chips").innerHTML = [{key: "all", label: "All tiers"}, ...tiersFound].map(t =>
     `<button class="chip" type="button" data-t="${esc(t.key)}" aria-pressed="${st.tier === t.key}">${t.n ? `<i style="--c:${TC[t.n]}"></i>` : ""}${esc(t.label.replace(/^Tier (\d) - /, "$1 · "))}</button>`).join("");
   $("head").innerHTML = cols.map((c, i) => `<th class="${numCols.has(c) ? "num" : ""}"><button type="button" data-c="${i}">${esc(c)} <span class="a">▲▼</span></button></th>`).join("");
-  $("q").value = st.q; $("ovr").checked = st.ovr; $("stats").checked = st.stats;
+  $("q").value = st.q; $("ovr").checked = st.ovr; $("stats").checked = st.stats; $("rs").value = st.rs;
+  const teams = new Set(roster.filter(e => e.team !== FA).map(e => e.team));
+  $("v-rosters").hidden = $("rs-wrap").hidden = roster.length === 0;
+  $("n-players").textContent = rows.length;
+  $("n-rosters").textContent = teams.size ? teams.size + " teams" : "";
 }
 
+const words = () => st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
 let shown = [];
-function render() {
-  const q = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  shown = rows.filter(r => (st.tier === "all" || r._t.key === st.tier) && (!st.ovr || r._ovr) && (!st.stats || r._stats) && q.every(w => r._s.includes(w)));
+function renderPlayers() {
+  const q = words();
+  shown = rows.filter(r => (st.tier === "all" || r._t.key === st.tier) && (!st.ovr || r._ovr) && (!st.stats || r._stats) && (st.rs === "all" || r._rs === st.rs) && q.every(w => r._s.includes(w)));
   const c = st.sort, num = numCols.has(c), d = st.dir;
   shown.sort((a, b) => {
     const x = a[c], y = b[c];
@@ -222,6 +330,7 @@ function render() {
   $("body").innerHTML = shown.map(r => "<tr>" + cols.map(k => {
     const v = r._raw[k];
     if (k === "Player Name") return `<td class="nm">${esc(v)}</td>`;
+    if (k === "Team") return v ? `<td><span class="${v === FA ? "fa" : "tm"}">${esc(v === FA ? "Free agent" : v)}</span>${r._mk ? ` <span class="mk ${esc(r._mk)}" style="display:inline-grid;width:20px;height:20px;font-size:12px" title="${r._mk === "C" ? "Captain" : "Assistant"}">${esc(r._mk)}</span>` : ""}</td>` : `<td class="blank">—</td>`;
     if (k === "Assigned Tier") return `<td><span class="tg"><i style="--c:${TC[r._t.n] || "var(--t0)"}"></i>${esc(v.replace(/\s*\(LC Override\)/i, ""))}${r._ovr ? '<span class="ov">LC override</span>' : ""}</span></td>`;
     return `<td class="${numCols.has(k) ? "num" : ""}${v ? "" : " blank"}">${v ? esc(v) : "—"}</td>`;
   }).join("") + "</tr>").join("");
@@ -231,9 +340,50 @@ function render() {
     if (cols[i] === c) { th.setAttribute("aria-sort", d > 0 ? "ascending" : "descending"); th.querySelector(".a").textContent = d > 0 ? "▲" : "▼"; }
     else { th.removeAttribute("aria-sort"); th.querySelector(".a").textContent = "▲▼"; }
   });
+}
+
+function renderRosters() {
+  const q = words();
+  const groups = new Map();
+  for (const e of roster) { if (!groups.has(e.team)) groups.set(e.team, []); groups.get(e.team).push(e); }
+  const order = [...groups.keys()].sort((a, b) => (a === FA) - (b === FA) || a.localeCompare(b, undefined, {sensitivity: "base"}));
+  let nShown = 0, nTeams = 0, nFa = 0;
+  const html = order.map(team => {
+    const all = groups.get(team), teamHit = q.length && q.every(w => team.toLowerCase().includes(w));
+    const list = all.filter(e => (st.tier === "all" || e.t.key === st.tier) && (teamHit || q.every(w => e.s.includes(w))));
+    if (!list.length) return "";
+    if (team === FA) nFa = list.length; else { nShown += list.length; nTeams++; }
+    const mix = [1, 2, 3, 4, 0].map(n => [n, all.filter(e => e.t.n === n).length]).filter(([, c]) => c);
+    list.sort((a, b) => (b.mk === "C") - (a.mk === "C") || (b.mk === "A") - (a.mk === "A"));
+    return `<article class="team${team === FA ? " fa" : ""}">
+      <h2>${esc(team)}<span>${all.length} player${all.length === 1 ? "" : "s"}${list.length < all.length ? ` · ${list.length} shown` : ""}</span></h2>
+      <div class="mix" title="Tier mix">${mix.map(([n, c]) => `<i style="--c:${TC[n] || "var(--t0)"};flex:${c}"></i>`).join("")}</div>
+      <ol>${list.map(e => {
+        const plays = e.matched && e.matched.toLowerCase() !== e.alias.toLowerCase() ? `<small>Plays as ${esc(e.matched)}</small>` : "";
+        const pend = !e.t.n ? `<small class="pend">${esc(e.tierRaw || "Not classified")}</small>` : "";
+        const g = fmtNum(e.grease);
+        return `<li><span>${e.mk ? `<span class="mk ${esc(e.mk)}" title="${e.mk === "C" ? "Captain" : "Assistant"}">${esc(e.mk)}</span>` : ""}</span>
+          <span class="pn">${esc(e.alias)}${plays}${pend}</span>
+          <span class="pt">${e.t.n ? `<span class="tg"><i style="--c:${TC[e.t.n]}"></i>${esc(e.t.label.replace(/^Tier (\d) - /, "$1 · "))}</span>${e.ovr ? '<span class="ov">LC</span>' : ""}` : ""}${g ? `<br>${esc(g)} grease` : ""}</span></li>`;
+      }).join("")}</ol></article>`;
+  }).join("");
+  $("teams").innerHTML = html;
+  $("tempty").hidden = nShown + nFa > 0;
+  const s = n => n === 1 ? "" : "s";
+  $("count").innerHTML = `Showing <b>${nShown}</b> player${s(nShown)} on <b>${nTeams}</b> team${s(nTeams)}${nFa ? ` + <b>${nFa}</b> free agent${s(nFa)}` : ""}`;
+}
+
+function render() {
+  document.body.dataset.view = view;
+  $("v-players").setAttribute("aria-current", view === "players" ? "page" : "false");
+  $("v-rosters").setAttribute("aria-current", view === "rosters" ? "page" : "false");
+  if (view === "rosters") renderRosters(); else renderPlayers();
   document.querySelectorAll("[data-t]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === st.tier)));
   save();
 }
+
+function route() { view = location.hash === "#rosters" && roster.length ? "rosters" : "players"; render(); }
+window.addEventListener("hashchange", route);
 
 function setTier(t) { st.tier = (st.tier === t && t !== "all") ? "all" : t; render(); }
 $("tiers").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) setTier(b.dataset.t); });
@@ -247,7 +397,8 @@ $("head").addEventListener("click", e => {
 let qt; $("q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value; render(); }, 120); });
 $("ovr").addEventListener("change", e => { st.ovr = e.target.checked; render(); });
 $("stats").addEventListener("change", e => { st.stats = e.target.checked; render(); });
-$("reset").addEventListener("click", () => { st = {q:"", tier:"all", ovr:false, stats:false, sort:cols[0], dir:1}; drawStatic(); render(); });
+$("rs").addEventListener("change", e => { st.rs = e.target.value; render(); });
+$("reset").addEventListener("click", () => { st = {q:"", tier:"all", ovr:false, stats:false, rs:"all", sort:cols[0], dir:1}; drawStatic(); render(); });
 $("copy").addEventListener("click", async () => {
   const tsv = [cols.join("\t"), ...shown.map(r => cols.map(k => r._raw[k]).join("\t"))].join("\n");
   const b = $("copy");
@@ -259,25 +410,19 @@ $("copy").addEventListener("click", async () => {
 const fmt = d => d.toLocaleString(undefined, {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
 async function fetchData(first) {
   try {
-    let grid, when;
+    let tg, rg = null, when;
     if (MODE === "live") {
-      try {
-        const r = await fetch(SRC + "&t=" + Date.now(), {cache: "no-store"});
-        if (!r.ok) throw new Error("status " + r.status);
-        const text = await r.text();
-        if (!/^\s*[^\n]*\n[\s\S]*Player Name/.test(text)) throw new Error("not the sheet");
-        grid = parseCSV(text);
-      } catch (e) { grid = await jsonp(); }
+      [tg, rg] = await Promise.all([getGrid(GID_TIERS, "Player Name"), getGrid(GID_ROSTERS, "Team").catch(() => null)]);
       when = new Date();
     } else {
       const r = await fetch(SRC + "?t=" + Date.now(), {cache: "no-store"});
       if (!r.ok) throw new Error("The data file answered with status " + r.status + ".");
-      const j = await r.json(); grid = parseCSV(j.csv); when = j.updated ? new Date(j.updated) : null;
+      const j = await r.json(); tg = parseCSV(j.csv); rg = j.rosters ? parseCSV(j.rosters) : null; when = j.updated ? new Date(j.updated) : null;
     }
-    load(grid);
+    loadTiers(tg); loadRosters(rg); joinTeams(); drawStatic(); route();
     $("err").innerHTML = "";
     $("status").innerHTML = MODE === "live"
-      ? `<b>Live</b> from the league sheet · loaded ${esc(fmt(when))}`
+      ? `<b>Live</b> from the <a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">league sheet</a> · loaded ${esc(fmt(when))}`
       : `Synced from the league sheet${when ? ` · last updated <b>${esc(fmt(when))}</b>` : ""}`;
     $("refresh").hidden = MODE !== "live";
   } catch (e) {
