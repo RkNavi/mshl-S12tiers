@@ -3,35 +3,35 @@
  "teams": [
   {
    "team": "rip tw",
-   "w": "3",
+   "w": "4",
    "l": "1",
    "t": "0",
-   "pts": "6",
-   "pf": "19",
-   "pa": "8",
-   "streak": "W-1",
+   "pts": "8",
+   "pf": "21",
+   "pa": "9",
+   "streak": "W-2",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5471"
   },
   {
    "team": "Sentinels",
    "w": "3",
-   "l": "1",
+   "l": "2",
    "t": "0",
    "pts": "6",
-   "pf": "12",
-   "pa": "12",
-   "streak": "L-1",
+   "pf": "13",
+   "pa": "14",
+   "streak": "L-2",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5454"
   },
   {
    "team": "Underdogs",
-   "w": "1",
+   "w": "2",
    "l": "1",
    "t": "0",
-   "pts": "2",
-   "pf": "6",
-   "pa": "5",
-   "streak": "L-1",
+   "pts": "4",
+   "pf": "10",
+   "pa": "6",
+   "streak": "W-1",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5497"
   },
   {
@@ -59,12 +59,12 @@
   {
    "team": "LiTe^sPeeD",
    "w": "1",
-   "l": "3",
+   "l": "4",
    "t": "0",
    "pts": "2",
-   "pf": "11",
-   "pa": "18",
-   "streak": "W-1",
+   "pf": "12",
+   "pa": "22",
+   "streak": "L-1",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5455"
   },
   {
@@ -101,5 +101,5 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5514"
   }
  ],
- "updated": "2026-12-15T19:55:50+00:00"
+ "updated": "2026-12-17T07:19:17+00:00"
 }
