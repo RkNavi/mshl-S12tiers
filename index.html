@@ -84,6 +84,9 @@ header h1{font-size:clamp(34px,6vw,52px);letter-spacing:.2px}
 .views a[aria-current=page]{color:var(--ink);border-color:var(--red)}
 .views a:hover{color:var(--ink)}
 .views small{font:600 13px Barlow,sans-serif;margin-left:4px}
+.views{overflow-x:auto;scrollbar-width:none}.views a{white-space:nowrap;flex:none}
+@media(max-width:600px){.views a{padding:10px 8px;font-size:19px}.views small{display:none}}
+@media(max-width:380px){.views a{padding:10px 5px;font-size:17px}}
 .controls{padding-top:18px}
 [data-view=rosters] .ponly,[data-view=free-agents] .ponly,[data-view=players] .ronly,[data-view=free-agents] .ronly,[data-view=players] .fonly,[data-view=rosters] .fonly{display:none}
 </style>
@@ -187,6 +190,8 @@ td small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .dc{display:inline-flex;align-items:center;gap:6px}
 .cp{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;font-size:12px;padding:2px 8px;min-height:28px;cursor:pointer}
 .cp:hover{border-color:var(--ink)}
+.dl{color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.dl:hover{color:var(--red)}
 .os{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:light-dark(#eef1f5,#1c2638);color:var(--ink)}
 .os.int{background:var(--blue);color:#fff}
 .os.sent{background:light-dark(#fff1d6,#3a2c10);color:light-dark(#7a4a00,#ffd58a)}
@@ -225,10 +230,12 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const TC = {1:"var(--t1)",2:"var(--t2)",3:"var(--t3)",4:"var(--t4)"};
 
 let cols = [], numCols = new Set(), rows = [], tierInfo = {}, tiersFound = [], roster = [], byName = new Map(), fa = [];
+let discordLinks = new Map();   // player name (lowercase) -> https://discord.com/users/<id>
 const DEF = {q:"", tier:"all", ovr:false, stats:false, rs:"all", sort:"Player Name", dir:1, os:"all", dc:false, su:false, fsort:"Player", fdir:1};
 let st = {...DEF};
-try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+// Filters and sorting aren't remembered: every visit or refresh starts fresh (only light/dark mode is remembered).
+try { localStorage.removeItem(KEY); } catch (e) {}   // clears what older versions of the page saved
+const save = () => {};
 let view = "players";
 
 function parseCSV(t) {
@@ -358,7 +365,7 @@ function loadFreeAgents(g) {
       const outreach = get(r, "Outreach status"), dnc = /do not contact/i.test(outreach);
       const tierRaw = get(r, "S12 tier");
       fa.push({name, aliases, tierRaw, t: tierOf(tierRaw), graw: get(r, "Effective Grease (mins)"), grease: toNum(get(r, "Effective Grease (mins)")),
-        discord: dnc ? "" : get(r, "Discord username"), alts: dnc ? "" : get(r, "Discord alt(s)"), outreach: outreach || "Not set", dnc,
+        discord: dnc ? "" : get(r, "Discord username"), link: dnc ? "" : (discordLinks.get(name.toLowerCase()) || ""), alts: dnc ? "" : get(r, "Discord alt(s)"), outreach: outreach || "Not set", dnc,
         by: get(r, "Contacted by"), last: get(r, "Last contact"), signed: !!se, mk: se ? se.mk : ""});
       names.forEach(n => seen.add(n));
     }
@@ -371,6 +378,36 @@ function loadFreeAgents(g) {
       discord: "", alts: "", outreach: "Not set", dnc: false, by: "", last: "", signed: true, mk: e.mk});
   }
   for (const f of fa) f.s = [f.name, f.aliases, f.tierRaw, f.discord, f.alts, f.outreach, f.by].join(" ").toLowerCase();
+}
+
+// The "Open Discord" links in the Recruitment tab only come through in Google's web view of the sheet,
+// so that view is read once per visit and matched to players by name. If it can't be read, usernames stay plain text.
+let discordTried = false;
+async function loadDiscordLinks() {
+  if (discordTried || MODE !== "live") return;
+  discordTried = true;
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/htmlview/sheet?headers=true&gid=${GID_RECRUIT}`);
+    if (!r.ok) return;
+    const doc = new DOMParser().parseFromString(await r.text(), "text/html");   // parsed only, never shown
+    const trs = [...doc.querySelectorAll("table tr")], tds = tr => [...tr.querySelectorAll("td")];
+    const hi = trs.findIndex(tr => tds(tr).some(td => td.textContent.trim() === "Player name"));
+    if (hi < 0) return;
+    const H = tds(trs[hi]).map(td => td.textContent.trim()), ni = H.indexOf("Player name"), pi = H.indexOf("Discord profile");
+    if (ni < 0 || pi < 0) return;
+    const m = new Map();
+    for (const tr of trs.slice(hi + 1)) {
+      const c = tds(tr), name = (c[ni] ? c[ni].textContent : "").trim(), a = c[pi] && c[pi].querySelector("a");
+      if (!name || !a) continue;
+      let u = a.getAttribute("href") || "";
+      try { const x = new URL(u, "https://docs.google.com"); u = x.searchParams.get("q") || x.href; } catch (e) { continue; }
+      if (/^https:\/\/discord\.com\/users\/\d{5,25}$/.test(u)) m.set(name.toLowerCase(), u);   // only real Discord profile links
+    }
+    if (!m.size) return;
+    discordLinks = m;
+    for (const f of fa) if (f.discord) f.link = m.get(f.name.toLowerCase()) || "";
+    if (view === "free-agents") render();
+  } catch (e) {}
 }
 
 // Joins the two tabs: adds a Team column to the player table.
@@ -503,7 +540,7 @@ function renderFA() {
     <td class="nm">${esc(f.name)}${f.signed ? '<span class="su" title="Listed under Free Agents on the Rosters tab">Signed up</span>' : ""}${f.aliases ? `<small>aka ${esc(f.aliases)}</small>` : ""}</td>
     <td>${f.t.n ? `<span class="tg"><i style="--c:${TC[f.t.n]}"></i>${esc(f.t.label.replace(/^Tier (\d) - /, "$1 · "))}</span>` : `<span class="pend">${esc(f.tierRaw || "Not classified")}</span>`}</td>
     <td class="num${f.graw ? "" : " blank"}">${f.graw ? esc(fmtNum(f.graw)) : "—"}</td>
-    <td>${f.discord ? `<span class="dc">${esc(f.discord)}<button class="cp" type="button" data-copy="${esc(f.discord)}" aria-label="Copy ${esc(f.discord)}">Copy</button></span>${f.alts ? `<small>alt: ${esc(f.alts)}</small>` : ""}` : `<span class="blank">${f.dnc ? "Hidden" : "—"}</span>`}</td>
+    <td>${f.discord ? `<span class="dc">${f.link ? `<a class="dl" href="${esc(f.link)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(f.discord)}'s Discord profile">${esc(f.discord)}</a>` : esc(f.discord)}<button class="cp" type="button" data-copy="${esc(f.discord)}" aria-label="Copy ${esc(f.discord)}">Copy</button></span>${f.alts ? `<small>alt: ${esc(f.alts)}</small>` : ""}` : `<span class="blank">${f.dnc ? "Hidden" : "—"}</span>`}</td>
     <td><span class="os ${cls(f.outreach)}">${esc(f.outreach)}</span></td>
     <td>${f.last ? esc(f.last) + (f.by ? `<small>by ${esc(f.by)}</small>` : "") : '<span class="blank">—</span>'}</td></tr>`).join("");
   $("fempty").hidden = fshown.length > 0;
@@ -624,6 +661,7 @@ async function fetchData(first) {
       const j = await r.json(); tg = parseCSV(j.csv); rg = j.rosters ? parseCSV(j.rosters) : null; fg = j.recruitment ? parseCSV(j.recruitment) : null; sg = j.standings ? gridToStandings(parseCSV(j.standings)) : null; when = j.updated ? new Date(j.updated) : null;
     }
     loadTiers(tg); loadRosters(rg); loadFreeAgents(fg); joinTeams(); drawStatic(); route(); drawStandings(sg);
+    loadDiscordLinks();
     $("err").innerHTML = "";
     $("status").innerHTML = MODE === "live"
       ? `<b>Live</b> from the <a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">league sheet</a> · loaded ${esc(fmt(when))}`
