@@ -4,23 +4,23 @@
   {
    "team": "rip tw",
    "w": "4",
-   "l": "1",
+   "l": "2",
    "t": "0",
    "pts": "8",
-   "pf": "21",
-   "pa": "9",
-   "streak": "W-2",
+   "pf": "23",
+   "pa": "12",
+   "streak": "L-1",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5471"
   },
   {
    "team": "Sentinels",
-   "w": "3",
+   "w": "4",
    "l": "2",
    "t": "0",
-   "pts": "6",
-   "pf": "13",
-   "pa": "14",
-   "streak": "L-2",
+   "pts": "8",
+   "pf": "16",
+   "pa": "16",
+   "streak": "W-1",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5454"
   },
   {
@@ -101,5 +101,5 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5514"
   }
  ],
- "updated": "2026-12-17T07:19:17+00:00"
+ "updated": "2026-12-19T08:27:48+00:00"
 }
