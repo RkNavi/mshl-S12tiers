@@ -35,6 +35,17 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5497"
   },
   {
+   "team": "Admirals",
+   "w": "1",
+   "l": "0",
+   "t": "0",
+   "pts": "2",
+   "pf": "8",
+   "pa": "2",
+   "streak": "W-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5503"
+  },
+  {
    "team": "Juul",
    "w": "1",
    "l": "1",
@@ -44,17 +55,6 @@
    "pa": "7",
    "streak": "L-1",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5450"
-  },
-  {
-   "team": "PieRats",
-   "w": "1",
-   "l": "3",
-   "t": "0",
-   "pts": "2",
-   "pf": "10",
-   "pa": "15",
-   "streak": "L-1",
-   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5449"
   },
   {
    "team": "LiTe^sPeeD",
@@ -68,15 +68,15 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5455"
   },
   {
-   "team": "Admirals",
-   "w": "0",
-   "l": "0",
+   "team": "PieRats",
+   "w": "1",
+   "l": "4",
    "t": "0",
-   "pts": "0",
-   "pf": "0",
-   "pa": "0",
-   "streak": "",
-   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5503"
+   "pts": "2",
+   "pf": "12",
+   "pa": "23",
+   "streak": "L-2",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5449"
   },
   {
    "team": "Free Agents",
@@ -101,5 +101,5 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5514"
   }
  ],
- "updated": "2026-12-19T08:27:48+00:00"
+ "updated": "2026-12-20T00:31:46+00:00"
 }
