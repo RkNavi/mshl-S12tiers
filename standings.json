@@ -24,26 +24,26 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5471"
   },
   {
-   "team": "Underdogs",
-   "w": "2",
-   "l": "1",
-   "t": "0",
-   "pts": "4",
-   "pf": "10",
-   "pa": "6",
-   "streak": "W-1",
-   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5497"
-  },
-  {
    "team": "Admirals",
-   "w": "1",
+   "w": "2",
    "l": "0",
    "t": "0",
-   "pts": "2",
-   "pf": "8",
-   "pa": "2",
-   "streak": "W-1",
+   "pts": "4",
+   "pf": "13",
+   "pa": "4",
+   "streak": "W-2",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5503"
+  },
+  {
+   "team": "Underdogs",
+   "w": "2",
+   "l": "2",
+   "t": "0",
+   "pts": "4",
+   "pf": "12",
+   "pa": "11",
+   "streak": "L-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5497"
   },
   {
    "team": "Navigators",
@@ -101,5 +101,5 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5462"
   }
  ],
- "updated": "2026-12-20T23:34:43+00:00"
+ "updated": "2026-12-21T02:41:36+00:00"
 }
