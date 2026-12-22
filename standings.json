@@ -24,6 +24,17 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5471"
   },
   {
+   "team": "Underdogs",
+   "w": "3",
+   "l": "2",
+   "t": "0",
+   "pts": "6",
+   "pf": "16",
+   "pa": "14",
+   "streak": "W-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5497"
+  },
+  {
    "team": "Admirals",
    "w": "2",
    "l": "0",
@@ -35,28 +46,6 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5503"
   },
   {
-   "team": "Underdogs",
-   "w": "2",
-   "l": "2",
-   "t": "0",
-   "pts": "4",
-   "pf": "12",
-   "pa": "11",
-   "streak": "L-1",
-   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5497"
-  },
-  {
-   "team": "Navigators",
-   "w": "1",
-   "l": "0",
-   "t": "0",
-   "pts": "2",
-   "pf": "5",
-   "pa": "4",
-   "streak": "W-1",
-   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5514"
-  },
-  {
    "team": "Juul",
    "w": "1",
    "l": "1",
@@ -66,6 +55,17 @@
    "pa": "7",
    "streak": "L-1",
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5450"
+  },
+  {
+   "team": "Navigators",
+   "w": "1",
+   "l": "1",
+   "t": "0",
+   "pts": "2",
+   "pf": "8",
+   "pa": "8",
+   "streak": "L-1",
+   "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5514"
   },
   {
    "team": "LiTe^sPeeD",
@@ -101,5 +101,5 @@
    "page": "https://www.rshl.org/ci/index.php?c=teamview&T=5462"
   }
  ],
- "updated": "2026-12-21T02:41:36+00:00"
+ "updated": "2026-12-22T08:33:05+00:00"
 }
